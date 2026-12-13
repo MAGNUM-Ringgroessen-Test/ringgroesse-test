@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MAGNUM-Ringgrößen – Test</title>
+<style>
+  :root { --bg:#F3EEEA; --ink:#2b2622; --soft:#6f655d; --line:#c9bfb5; --card:#fff; --err:#b3261e; --gold:#a8845a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:10px 12px 48px; text-align:center; }
+  h1 { font-size:19px; font-weight:400; margin:0 0 6px; }
+  h2 { font-size:16px; font-weight:400; margin:8px 0 2px; }
+  p { font-size:14px; line-height:1.5; margin:4px 0; }
+  .soft { color:var(--soft); font-size:12px; }
+  .steps { display:flex; gap:6px; }
+  .steps i { flex:1; height:2px; background:var(--line); }
+  .steps i.on { background:var(--ink); }
+  [hidden] { display:none !important; }
+
+  label { display:block; text-align:left; font-size:13px; margin:14px 0 4px; }
+  input[type=text], select, textarea { width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 12px; }
+  textarea { min-height:96px; resize:vertical; }
+  textarea::placeholder { color:#a39a92; }
+  .bad input, .bad select { border:2px solid var(--err); }
+  .bad label { color:var(--err); }
+  .msg { display:none; color:var(--err); font-size:13px; text-align:left; margin:4px 0 0; }
+  .bad .msg { display:block; }
+  .alert { color:var(--err); font-size:13px; margin:8px 0; }
+
+  button { font:inherit; font-size:14px; border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:999px; min-width:44px; height:44px; padding:0 16px; touch-action:manipulation; }
+  button.main { display:block; width:100%; background:var(--ink); color:var(--bg); margin-top:24px; height:48px; }
+  button.plain { border:0; text-decoration:underline; font-size:12px; color:var(--soft); margin-top:12px; }
+  button:disabled { opacity:.5; }
+
+  .stage { position:relative; display:flex; justify-content:center; margin-top:8px; padding-bottom:22px; user-select:none; -webkit-user-select:none; }
+  #card { flex:none; border:2px solid var(--ink); border-radius:8px; background:var(--card); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--soft); }
+  #handle { position:absolute; width:44px; height:44px; min-width:44px; padding:0; border:0; background:var(--gold); color:#fff; border-radius:50%; touch-action:none; cursor:nwse-resize; }
+  .row { display:flex; align-items:center; gap:24px; margin-top:18px; }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--ink); height:44px; margin:0; }
+
+  #ringStage { display:flex; align-items:center; justify-content:center; min-height:180px; }
+  #disc { flex:none; border-radius:50%; background:var(--gold); }
+  .tapewrap { position:relative; }
+  .tape { display:flex; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; cursor:grab; touch-action:pan-x; user-select:none; -webkit-user-select:none; }
+  .tape::-webkit-scrollbar { display:none; }
+  .pad { flex:0 0 50%; }
+  .track { flex:0 0 1000px; position:relative; height:44px; }
+  .tick { position:absolute; top:8px; width:1px; height:10px; margin-left:-.5px; background:var(--soft); }
+  .tick.half { height:18px; }
+  .tick.full { height:26px; background:var(--ink); }
+  .mark { position:absolute; left:50%; top:0; width:3px; height:42px; margin-left:-1.5px; border-radius:2px; background:var(--gold); pointer-events:none; }
+  .tapectl { display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+
+  .box { background:var(--card); border-radius:12px; padding:16px 12px; margin-top:12px; }
+  .big { font-size:40px; margin:2px 0; }
+  button.back { display:block; width:100%; margin-top:10px; }
+  .check { display:block; margin:18px auto 8px; }
+  .draw svg { display:block; width:100%; max-width:300px; margin:0 auto; }
+  #zoomWarn { background:#fff3cd; border-radius:8px; padding:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deine Ringgröße</h1>
+  <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <p id="zoomWarn" hidden>Dein Bildschirm ist vergrößert. Bitte zoome auf die normale Ansicht zurück, sonst stimmt das Maß nicht.</p>
+
+  <section id="sInfo">
+    <h2>Deine Angaben</h2>
+    <p class="soft">Danke, dass du mittestest. Du brauchst eine Karte im Bankkartenformat, drei gut passende Ringe und etwas zum Messen.</p>
+    <div class="field" id="fName">
+      <label for="name">Spitzname</label>
+      <input type="text" id="name" maxlength="40" autocomplete="off">
+      <p class="msg">Bitte gib einen Spitznamen an.</p>
+    </div>
+    <div class="field" id="fPhone">
+      <label for="phone">Handytyp</label>
+      <input type="text" id="phone" maxlength="60" autocomplete="off" placeholder="z. B. iPhone 13, Galaxy S22">
+      <p class="msg">Bitte gib dein Handy an.</p>
+    </div>
+    <div class="field" id="fTool">
+      <label for="tool">Womit misst du?</label>
+      <select id="tool">
+        <option value="">Bitte wählen</option>
+        <option>Messschieber</option>
+        <option>Lineal</option>
+        <option>Geodreieck</option>
+        <option value="Maßband">Maßband (ungenau)</option>
+      </select>
+      <p class="msg">Bitte wähle dein Messmittel.</p>
+    </div>
+    <div id="toolHelp" hidden>
+      <div class="box draw" id="toolDrawing"></div>
+      <p class="soft">Quer durch die Mitte messen; ist der Ring unrund, an der engsten Stelle.</p>
+    </div>
+    <button type="button" class="main" id="toCal">Weiter</button>
+  </section>
+
+  <section id="sCal" hidden>
+    <h2>Bildschirm einstellen</h2>
+    <p>Lege eine Karte hochkant auf das Feld. Es soll genau so <b>breit</b> sein wie die Karte.</p>
+    <div class="stage" id="cardStage">
+      <div id="card">Karte hier auflegen</div>
+      <button type="button" id="handle" aria-label="Feld ziehen">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5L17 17M17 8V17H8M5 14V5H14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="row">
+      <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
+      <input type="range" id="cal" min="3" max="9" step="0.01" value="5" aria-label="Breite des Feldes">
+      <button type="button" data-cal="1" aria-label="Breiter">+</button>
+    </div>
+    <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
+    <button type="button" class="main" id="toRing">Passt, weiter</button>
+    <button type="button" class="back" data-back="sCal">Zurück</button>
+  </section>
+
+  <section id="sRing" hidden>
+    <h2 id="ringTitle"></h2>
+    <p>Lege den Ring flach auf den Kreis. Der Kreis soll die <b>Öffnung</b> genau ausfüllen. Schau senkrecht von oben.</p>
+    <div id="ringStage"><div id="disc"></div></div>
+    <div class="tapewrap">
+      <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises">
+        <div class="pad"></div><div class="track" id="track"></div><div class="pad"></div>
+      </div>
+      <div class="mark"></div>
+    </div>
+    <div class="tapectl">
+      <button type="button" data-ring="-1" aria-label="Kleiner">−</button>
+      <span class="soft">Zum Einstellen wischen</span>
+      <button type="button" data-ring="1" aria-label="Größer">+</button>
+    </div>
+    <p class="alert" id="ringAlert" hidden>Bitte stelle zuerst den Kreis ein.</p>
+    <button type="button" class="main" id="toMeasure">Passt, weiter</button>
+    <button type="button" class="back" data-back="sRing">Zurück</button>
+    <button type="button" class="plain" id="recal">Bildschirm neu einstellen</button>
+  </section>
+
+  <section id="sMeasure" hidden>
+    <h2 id="measureTitle"></h2>
+    <p>Miss jetzt denselben Ring nach.</p>
+    <div class="box draw" id="drawing"></div>
+    <p class="soft">Quer durch die Mitte messen; ist der Ring unrund, an der engsten Stelle.</p>
+    <div class="field" id="fMeasured">
+      <label for="measured">Gemessener Durchmesser innen, in mm</label>
+      <input type="text" id="measured" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="z. B. 17,3">
+      <p class="msg">Bitte trage den Wert in Millimetern ein, zwischen 12 und 24.</p>
+    </div>
+    <button type="button" class="main" id="toResult">Ergebnis anzeigen</button>
+    <button type="button" class="back" data-back="sMeasure">Zurück</button>
+  </section>
+
+  <section id="sResult" hidden>
+    <h2 id="resultTitle"></h2>
+    <div class="box">
+      <p class="soft">Ringgröße laut Bildschirm (Innenumfang in mm)</p>
+      <div class="big" id="size"></div>
+      <p class="soft" id="detail"></p>
+    </div>
+    <button type="button" class="main" id="next"></button>
+    <button type="button" class="back" data-back="sResult">Zurück</button>
+  </section>
+
+  <section id="sSend" hidden>
+    <h2>Fast geschafft</h2>
+    <label for="note">Bemerkungen (freiwillig)</label>
+    <textarea id="note" maxlength="1000" placeholder="z. B. Der Regler hakt. / Die Karte passte nicht ganz auf den Bildschirm. / Der Kreis war unter dem Ring schwer zu sehen. / Alles hat gut funktioniert."></textarea>
+    <p class="soft">Mit dem Abschicken speichert MAGNUMOPUS deine Angaben und Messwerte, um den Ringgrößen-Ermittler zu verbessern.</p>
+    <p class="alert" id="sendAlert" hidden>Das Abschicken hat nicht geklappt. Bitte prüfe deine Verbindung und versuche es noch einmal.</p>
+    <button type="button" class="main" id="send">Abschicken</button>
+    <button type="button" class="back" data-back="sSend">Zurück</button>
+    <button type="button" class="plain" id="more">Noch einen Ring messen</button>
+  </section>
+
+  <section id="sDone" hidden>
+    <svg class="check" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#3b7a46"/><path d="M21 37L32 48L52 26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Danke dir!</h2>
+    <p>Deine Daten wurden übermittelt.<br>Du kannst die Seite jetzt schließen.</p>
+    <p class="soft" id="previewNote" hidden>Nur Vorschau am PC: Hier wird noch nichts gespeichert.</p>
+  </section>
+</main>
+<script>
+var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R23DOU3-L5ZzuMg7ujS7DdP5WYPoHWFkhTjkGc0RHC-XQ/exec';
+(function () {
+  var CARD_W = 53.98, CARD_H = 85.6, MIN_RINGS = 3, MAX_RINGS = 10;
+  function $(id) { return document.getElementById(id); }
+  var cal = $('cal'), tape = $('tape');
+  var diameter = 15, rings = [], calTouched = false, ringTouched = false, corrected = false;
+  var runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  var SECTIONS = ['sInfo', 'sCal', 'sRing', 'sMeasure', 'sResult', 'sSend', 'sDone'];
+  function show(id) {
+    SECTIONS.forEach(function (s) { $(s).hidden = s !== id; });
+    // Balken: Angaben, Kalibrieren, Ring 1, Ring 2, Ring 3
+    var step = id === 'sInfo' ? 1 : id === 'sCal' ? 2 : id === 'sSend' || id === 'sDone' ? 5 : id === 'sResult' ? 2 + rings.length : 3 + rings.length;
+    Array.prototype.forEach.call($('steps').children, function (el, i) { el.className = i < step ? 'on' : ''; });
+    window.scrollTo(0, 0);
+    if (id === 'sCal') drawCard();
+    if (id === 'sRing') { $('ringTitle').textContent = 'Ring ' + (rings.length + 1) + ' auflegen'; syncTape(); drawDisc(); }
+  }
+
+  function mark(field, ok) { $(field).classList.toggle('bad', !ok); return ok; }
+  function num(text) {
+    var t = String(text).trim().replace(',', '.');
+    return /^\d{1,2}(\.\d{1,2})?$/.test(t) ? parseFloat(t) : NaN;
+  }
+  function de(n, digits) { return n.toFixed(digits).replace('.', ','); }
+
+  // Kalibrieren
+  function k() { return parseFloat(cal.value); }
+  function setK(v) { cal.value = Math.min(9, Math.max(3, v)).toFixed(2); drawCard(); }
+  function touchCal() { calTouched = true; $('calAlert').hidden = true; }
+  function drawCard() {
+    var w = CARD_W * k(), h = CARD_H * k();
+    $('card').style.width = w + 'px';
+    $('card').style.height = h + 'px';
+    var full = $('cardStage').clientWidth;
+    $('handle').style.left = Math.min(full - 44, (full + w) / 2 - 22) + 'px';
+    $('handle').style.top = (h - 22) + 'px';
+  }
+  var drag = null;
+  $('handle').addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    drag = { x: e.clientX, y: e.clientY, k: k() };
+    this.setPointerCapture(e.pointerId);
+  });
+  $('handle').addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var a = CARD_W / 2, b = CARD_H;
+    touchCal();
+    setK(drag.k + ((e.clientX - drag.x) * a + (e.clientY - drag.y) * b) / (a * a + b * b));
+  });
+  function endDrag() { drag = null; }
+  $('handle').addEventListener('pointerup', endDrag);
+  $('handle').addEventListener('pointercancel', endDrag);
+  cal.addEventListener('input', function () { touchCal(); drawCard(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cal]'), function (b) {
+    b.addEventListener('click', function () { touchCal(); setK(k() + 0.02 * Number(b.getAttribute('data-cal'))); });
+  });
+  window.addEventListener('resize', function () { if (!$('sCal').hidden) drawCard(); });
+
+  // Ring: Striche ohne Zahlen, damit niemand den Wert abliest
+  for (var i = 0; i <= 100; i++) {
+    var t = document.createElement('div');
+    t.className = 'tick' + (i % 10 === 0 ? ' full' : i % 5 === 0 ? ' half' : '');
+    t.style.left = (i * 10) + 'px';
+    $('track').appendChild(t);
+  }
+  function drawDisc() { $('disc').style.width = $('disc').style.height = (diameter * k()) + 'px'; }
+  function setDiameter(d) { diameter = Math.round(Math.min(23, Math.max(13, d)) * 10) / 10; drawDisc(); }
+  function syncTape() { tape.scrollLeft = Math.round((diameter - 13) * 100); }
+  function touchRing() { ringTouched = true; $('ringAlert').hidden = true; }
+  function stepRing(n) { touchRing(); setDiameter(diameter + n * 0.1); syncTape(); }
+  tape.addEventListener('scroll', function () { if (!$('sRing').hidden) setDiameter(13 + tape.scrollLeft / 100); });
+  ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { tape.addEventListener(ev, touchRing, { passive: true }); });
+  tape.addEventListener('keydown', function (e) {
+    var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (n) { e.preventDefault(); stepRing(n); }
+  });
+  var dragX = null;
+  tape.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') { dragX = e.clientX; tape.setPointerCapture(e.pointerId); }
+  });
+  tape.addEventListener('pointermove', function (e) {
+    if (dragX !== null) { tape.scrollLeft += dragX - e.clientX; dragX = e.clientX; }
+  });
+  tape.addEventListener('pointerup', function () { dragX = null; });
+  tape.addEventListener('pointercancel', function () { dragX = null; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ring]'), function (b) {
+    b.addEventListener('click', function () { stepRing(Number(b.getAttribute('data-ring'))); });
+  });
+
+  // Zeichnungen zum Messen
+  var RING = function (cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="60" fill="none" stroke="#a8845a" stroke-width="10"/>'; };
+  var ARROW = function (x1, x2, y) {
+    return '<path d="M' + x1 + ' ' + y + 'H' + x2 + 'M' + (x1 + 9) + ' ' + (y - 6) + 'L' + x1 + ' ' + y + 'L' + (x1 + 9) + ' ' + (y + 6) +
+      'M' + (x2 - 9) + ' ' + (y - 6) + 'L' + x2 + ' ' + y + 'L' + (x2 - 9) + ' ' + (y + 6) + '" fill="none" stroke="#D85A30" stroke-width="2"/>';
+  };
+  var TXT = function (x, y, s) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="13" fill="#2b2622">' + s + '</text>'; };
+  var DRAWINGS = {
+    'Lineal':
+      '<rect x="30" y="90" width="240" height="56" rx="4" fill="#efe9e3" stroke="#8a7f75"/>' +
+      '<path d="M90 90v18M102 90v8M114 90v8M126 90v8M138 90v8M150 90v14M162 90v8M174 90v8M186 90v8M198 90v8M210 90v18" fill="none" stroke="#6f655d"/>' +
+      TXT(90, 130, '0') + TXT(210, 130, '20') + RING(145, 82) + ARROW(90, 200, 82) +
+      TXT(150, 172, '0 an die linke Innenkante,') + TXT(150, 190, 'rechts die Innenkante ablesen'),
+    'Geodreieck':
+      '<path d="M20 90H290L155 162Z" fill="#efe9e3" stroke="#8a7f75"/>' +
+      '<path d="M90 90v14M103 90v7M116 90v7M129 90v7M142 90v7M155 90v20M168 90v7M181 90v7M194 90v7M207 90v7M220 90v14" fill="none" stroke="#6f655d"/>' +
+      TXT(90, 120, '10') + TXT(155, 126, '0') + TXT(220, 120, '10') + RING(210, 80) + ARROW(155, 265, 80) +
+      TXT(150, 182, '0 an die linke Innenkante,') + TXT(150, 200, 'rechts die Innenkante ablesen'),
+    'Messschieber':
+      RING(150, 100) +
+      '<rect x="60" y="8" width="200" height="20" rx="3" fill="#efe9e3" stroke="#8a7f75"/>' +
+      '<path d="M96 28H110V112L96 98ZM204 28H190V112L204 98Z" fill="#6f655d"/>' + ARROW(112, 188, 80) +
+      TXT(150, 182, 'Innenschenkel in den Ring,') + TXT(150, 200, 'öffnen bis beide anliegen'),
+    'Maßband':
+      '<rect x="90" y="90" width="190" height="34" fill="#efe9e3" stroke="#8a7f75"/><rect x="84" y="88" width="10" height="38" rx="2" fill="#6f655d"/>' +
+      '<path d="M106 90v8M118 90v8M130 90v8M142 90v14M154 90v8M166 90v8M178 90v8M190 90v8M202 90v14M214 90v8M226 90v8M238 90v8M250 90v8M262 90v14" fill="none" stroke="#6f655d"/>' +
+      TXT(108, 118, '0') + TXT(202, 118, '2') + RING(145, 78) + ARROW(90, 200, 78) +
+      TXT(150, 172, 'Band gerade und straff,') + TXT(150, 190, 'Anfang an die linke Innenkante')
+  };
+
+  // Ablauf
+  $('toCal').addEventListener('click', function () {
+    var a = mark('fName', $('name').value.trim() !== '');
+    var b = mark('fPhone', $('phone').value.trim() !== '');
+    var c = mark('fTool', $('tool').value !== '');
+    if (a && b && c) show('sCal');
+  });
+  [['name', 'fName', 'input'], ['phone', 'fPhone', 'input'], ['tool', 'fTool', 'change'], ['measured', 'fMeasured', 'input']].forEach(function (x) {
+    $(x[0]).addEventListener(x[2], function () { $(x[1]).classList.remove('bad'); });
+  });
+  function startRing() {
+    diameter = 15; ringTouched = false; corrected = false;
+    $('measured').value = ''; $('fMeasured').classList.remove('bad'); $('ringAlert').hidden = true;
+    show('sRing');
+  }
+  $('toRing').addEventListener('click', function () {
+    if (!calTouched) { $('calAlert').hidden = false; return; }
+    if (rings.length && !ringTouched) { show('sRing'); } else { startRing(); }
+  });
+  $('recal').addEventListener('click', function () { show('sCal'); });
+  $('toMeasure').addEventListener('click', function () {
+    if (!ringTouched) { $('ringAlert').hidden = false; return; }
+    $('measureTitle').textContent = 'Ring ' + (rings.length + 1) + ' messen';
+    drawTool('drawing');
+    show('sMeasure');
+  });
+  $('toResult').addEventListener('click', function () {
+    var m = num($('measured').value);
+    if (!mark('fMeasured', m >= 12 && m <= 24)) return;
+    rings.push({ gemessen: m, bildschirm: diameter, kalibrierung: k(), korrigiert: corrected });
+    showResult();
+  });
+
+  function showResult() {
+    var n = rings.length, last = rings[n - 1];
+    $('resultTitle').textContent = 'Ergebnis Ring ' + n;
+    $('size').textContent = Math.round(last.bildschirm * Math.PI);
+    $('detail').textContent = 'Innendurchmesser ' + de(last.bildschirm, 1) + ' mm, von dir gemessen ' + de(last.gemessen, 1) + ' mm';
+    $('next').textContent = n < MIN_RINGS ? 'Weiter mit Ring ' + (n + 1) : 'Weiter zum Abschicken';
+    show('sResult');
+  }
+
+  function drawTool(id) {
+    $(id).innerHTML = '<svg viewBox="0 0 300 208" role="img" aria-label="So misst du richtig">' + DRAWINGS[$('tool').value] + '</svg>';
+  }
+  $('tool').addEventListener('change', function () {
+    $('toolHelp').hidden = !this.value;
+    if (this.value) drawTool('toolDrawing');
+  });
+
+  // Zurück: einen Schritt zurück, um Fehler zu korrigieren
+  var BACK = {
+    sCal: function () { show('sInfo'); },
+    sRing: function () { if (rings.length) showResult(); else show('sCal'); },
+    sMeasure: function () { show('sRing'); },
+    // Nach dem Ergebnis geändert: der Ring wird als korrigiert markiert
+    sResult: function () {
+      var last = rings.pop();
+      diameter = last.bildschirm; ringTouched = true; corrected = true;
+      $('measured').value = de(last.gemessen, 1);
+      $('measureTitle').textContent = 'Ring ' + (rings.length + 1) + ' messen';
+      drawTool('drawing');
+      show('sMeasure');
+    },
+    sSend: showResult
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) {
+    b.addEventListener('click', function () { BACK[b.getAttribute('data-back')](); });
+  });
+  $('next').addEventListener('click', function () { if (rings.length < MIN_RINGS) startRing(); else openSend(); });
+  function openSend() { $('more').hidden = rings.length >= MAX_RINGS; $('sendAlert').hidden = true; show('sSend'); }
+  $('more').addEventListener('click', startRing);
+
+  $('send').addEventListener('click', function () {
+    var button = this;
+    var data = {
+      id: runId,
+      spitzname: $('name').value.trim(),
+      handytyp: $('phone').value.trim(),
+      messmittel: $('tool').value,
+      bemerkung: $('note').value.trim(),
+      bildschirm: screen.width + 'x' + screen.height,
+      fenster: window.innerWidth + 'x' + window.innerHeight,
+      dpr: window.devicePixelRatio || 1,
+      browser: navigator.userAgent,
+      ringe: rings
+    };
+    button.disabled = true;
+    $('sendAlert').hidden = true;
+    function failed() { button.disabled = false; $('sendAlert').hidden = false; }
+    if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      // Probelauf am PC: nichts wird gespeichert
+      window.lastData = data;
+      $('previewNote').hidden = false;
+      show('sDone');
+      return;
+    }
+    // Ohne Google-Anmeldung senden (keine Cookies), Text-Inhalt vermeidet eine Vorab-Anfrage des Browsers
+    fetch(EMPFANG, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(function (antwort) { return antwort.json(); })
+      .then(function (ergebnis) { if (!ergebnis.ok) throw new Error('abgelehnt'); show('sDone'); })
+      .catch(failed);
+  });
+
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', function () {
+      $('zoomWarn').hidden = Math.abs(visualViewport.scale - 1) < 0.02;
+    });
+  }
+  show('sInfo');
+})();
+</script>
+</body>
+</html>
