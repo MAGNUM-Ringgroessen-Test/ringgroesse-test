@@ -109,7 +109,7 @@
     </div>
     <div class="row">
       <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
-      <input type="range" id="cal" min="3" max="9" step="0.01" value="5" aria-label="Breite des Feldes">
+      <input type="range" id="cal" min="3" max="9" step="0.05" value="5" aria-label="Breite des Feldes">
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
@@ -210,7 +210,8 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
 
   // Kalibrieren
   function k() { return parseFloat(cal.value); }
-  function setK(v) { cal.value = Math.min(9, Math.max(3, v)).toFixed(2); drawCard(); }
+  var KSTEP = 0.05; // Raster: ein Schritt = 0,05 px/mm, die Karte wird dadurch ca. 2,7 px breiter
+  function setK(v) { var r = Math.round(Math.min(9, Math.max(3, v)) / KSTEP) * KSTEP; cal.value = r.toFixed(2); drawCard(); }
   function touchCal() { calTouched = true; $('calAlert').hidden = true; }
   function drawCard() {
     var w = CARD_W * k(), h = CARD_H * k();
@@ -237,7 +238,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   $('handle').addEventListener('pointercancel', endDrag);
   cal.addEventListener('input', function () { touchCal(); drawCard(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cal]'), function (b) {
-    b.addEventListener('click', function () { touchCal(); setK(k() + 0.02 * Number(b.getAttribute('data-cal'))); });
+    b.addEventListener('click', function () { touchCal(); setK(k() + 0.05 * Number(b.getAttribute('data-cal'))); });
   });
   window.addEventListener('resize', function () { if (!$('sCal').hidden) drawCard(); });
 
