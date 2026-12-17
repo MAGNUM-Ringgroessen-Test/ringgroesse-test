@@ -140,6 +140,7 @@
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
+    <p class="alert" id="fitAlert" hidden>Schau noch mal: Die Karte soll genau auf das Feld passen. Passt sie, tippe noch einmal auf „Passt, weiter...“.</p>
     <button type="button" class="main" id="toRing">Passt, weiter...</button>
     <button type="button" class="back" data-back="sCal">Zurück</button>
   </section>
@@ -243,7 +244,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   // Kalibrieren
   function k() { return parseFloat(cal.value); }
   var KSTEP = 0.05; // Raster: ein Schritt = 0,05 px/mm, die Karte wird dadurch ca. 2,7 px breiter
-  function setK(v) { var r = Math.round(Math.min(9, Math.max(3, v)) / KSTEP) * KSTEP; cal.value = r.toFixed(2); drawCard(); }
+  function setK(v) { var r = Math.round(Math.min(9, Math.max(3, v)) / KSTEP) * KSTEP; cal.value = r.toFixed(2); $('fitAlert').hidden = true; drawCard(); }
   function touchCal() { calTouched = true; $('calAlert').hidden = true; }
   function drawCard() {
     var w = CARD_W * k(), h = CARD_H * k();
@@ -273,7 +274,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   function endDrag() { drag = null; }
   $('handle').addEventListener('pointerup', endDrag);
   $('handle').addEventListener('pointercancel', endDrag);
-  cal.addEventListener('input', function () { touchCal(); drawCard(); });
+  cal.addEventListener('input', function () { $('fitAlert').hidden = true; touchCal(); drawCard(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cal]'), function (b) {
     b.addEventListener('click', function () { touchCal(); setK(k() + 0.05 * Number(b.getAttribute('data-cal'))); });
   });
@@ -363,6 +364,8 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   }
   $('toRing').addEventListener('click', function () {
     if (!calTouched) { $('calAlert').hidden = false; return; }
+    // iPhones liegen bei etwa 6,0 bis 6,4 px/mm: grobe Abweichung einmal nachfragen
+    if (/iPhone/.test(navigator.userAgent) && (k() < 5.8 || k() > 6.6) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
     if (rings.length && !ringTouched) { show('sRing'); } else { startRing(); }
   });
   $('recal').addEventListener('click', function () { show('sCal'); });
@@ -432,7 +435,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: 'V3 | ' + navigator.userAgent,
+      browser: 'V4 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
