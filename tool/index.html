@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MAGNUM-Ringgrößen – Tool</title>
+<meta name="claude:search" content="Prototyp eines Ringgrößen-Ermittlers auf Deutsch. Man stellt den Bildschirm mit einer Karte im Bankkartenformat ein, legt einen passenden Ring auf einen Kreis und erhält die Ringgröße. Helle, ruhige Gestaltung.">
+<style>
+  :root { --bg:#F3EEEA; --ink:#2b2622; --soft:#6f655d; --line:#c9bfb5; --card:#fff; --gold:#a8845a; }
+  * { box-sizing:border-box; }
+  body { overflow-x:hidden; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:6px 8px 48px; text-align:center; }
+  h1 { font-size:17px; font-weight:400; margin:0; }
+  h2 { font-size:16px; font-weight:400; margin:6px 0 2px; }
+  p { font-size:14px; line-height:1.6; margin:6px 8px; }
+  .soft { color:var(--soft); font-size:12px; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 8px; }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--ink); height:32px; }
+  button { font-family:inherit; font-size:14px; border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:999px; min-width:44px; height:44px; padding:0 14px; touch-action:manipulation; }
+  button.main { background:var(--ink); color:var(--bg); width:calc(100% - 16px); margin:6px 0; }
+  .stage { display:flex; justify-content:center; padding:8px 0; user-select:none; -webkit-user-select:none; }
+  #cardStage { position:relative; padding-bottom:40px; touch-action:pan-y; }
+  #card { flex:none; border:2px solid var(--ink); background:var(--card); display:flex; align-items:center; justify-content:center; padding:12px; font-size:13px; color:var(--soft); border-radius:8px; touch-action:pan-y; }
+  #card { flex-direction:column; line-height:1.6; }
+  #card small { font-size:11px; }
+  #handle { position:absolute; width:72px; height:34px; padding:0; border:0; border-radius:999px; background:var(--gold); color:#fff; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; touch-action:none; cursor:nwse-resize; }
+  .bands { position:absolute; left:0; top:50px; width:1000px; height:18px; border-radius:9px; background:linear-gradient(90deg, #e6d8c4 0%, #e6d8c4 26%, #d3b894 30%, #d3b894 67%, #b7a596 71%, #b7a596 93%, rgba(183,165,150,0) 100%); }
+  .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
+  .alert { color:#b3261e; }
+  button.link { border:0; text-decoration:underline; font-size:12px; color:var(--soft); }
+  #ringStage { min-height:200px; align-items:center; }
+  #disc { flex:none; border-radius:50%; background:var(--gold); }
+  .result { background:var(--card); border-radius:12px; padding:18px 12px; margin:8px; }
+  .big { font-size:40px; font-weight:400; margin:4px 0; }
+  a { color:var(--ink); }
+  .steps { display:flex; gap:6px; padding:4px 8px 0; }
+  .steps i { flex:1; height:2px; background:var(--line); }
+  .steps i.on { background:var(--ink); }
+  .tapewrap { position:relative; margin:4px 8px 0; }
+  .tape { display:flex; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; cursor:grab; touch-action:pan-x; user-select:none; -webkit-user-select:none; }
+  .tape::-webkit-scrollbar { display:none; }
+  .pad { flex:0 0 50%; }
+  .track { flex:0 0 1000px; position:relative; height:74px; }
+  .tick { position:absolute; top:6px; width:1px; height:10px; margin-left:-.5px; background:var(--soft); }
+  .tick.half { height:18px; }
+  .tick.full { height:26px; background:var(--ink); }
+  .tick span { position:absolute; top:30px; left:-20px; width:40px; font-size:11px; color:var(--soft); }
+  .mark { position:absolute; left:50%; top:0; width:3px; height:40px; margin-left:-1.5px; border-radius:2px; background:#a8845a; pointer-events:none; }
+  .tapectl { display:flex; align-items:center; justify-content:space-between; padding:4px 8px 10px; }
+  h3 { font-size:14px; font-weight:400; margin:16px 8px 8px; }
+  .swipe span { display:block; padding:8px 6px; }
+    .flex h3 { font-size:17px; margin:20px 8px 0; }
+  .flex .sub { margin:2px 8px 10px; }
+  .swipe { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 8px; padding:0 8px; scrollbar-width:none; }
+  .swipe::-webkit-scrollbar { display:none; }
+  .swipe a { flex:0 0 44%; scroll-snap-align:start; background:var(--card); border-radius:12px; overflow:hidden; text-decoration:none; font-size:13px; line-height:1.4; }
+  .swipe img { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#e9e2dc; }
+  a.btn { display:block; margin:10px 8px 0; padding:12px; border:1px solid var(--ink); border-radius:999px; text-decoration:none; font-size:14px; }
+  #shop { white-space:pre-line; text-wrap:balance; }
+  [hidden] { display:none !important; }
+  #zoomWarn { background:#fff3cd; border-radius:8px; padding:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deine Ringgröße</h1>
+  <p id="zoomWarn" hidden>Dein Bildschirm ist vergrößert. Bitte zoome auf die normale Ansicht zurück, sonst stimmt das Maß nicht.</p>
+
+  <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+  <section id="s1">
+    <h2>1. Bildschirm einstellen</h2>
+    <p id="calText">Leg deine <b>Karte</b> hochkant auf das Feld<br>und pass es an, bis beides gleich <b>breit</b> ist.</p>
+    <p class="soft">Lieber nicht messen? <a href="https://aura-axesuar.de/collections/ringe?filter.v.t.shopify.ring-size=gid%3A%2F%2Fshopify%2FTaxonomyValue%2F26421" target="_blank" rel="noopener">Verstellbare &amp; offene Ringe ansehen</a></p>
+    <div class="stage" id="cardStage">
+      <div id="card">Deine Karte hier auflegen<br><small>Bankkarte<br>Gesundheitskarte<br>Führerschein</small></div>
+      <button type="button" id="handle" aria-label="Feld ziehen">
+        <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M2 7H32M8 1L2 7L8 13M26 1L32 7L26 13" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="row">
+      <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
+      <input type="range" id="cal" min="3" max="9" step="0.05" value="5" aria-label="Breite des Feldes">
+      <button type="button" data-cal="1" aria-label="Breiter">+</button>
+    </div>
+    <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
+    <button type="button" class="main" id="toRing">Passt, weiter</button>
+  </section>
+
+  <section id="s2" hidden>
+    <h2>2. Ring auflegen</h2>
+    <p>Lege einen gut passenden Ring flach auf den Kreis. Der Kreis soll die <b>Öffnung</b> genau ausfüllen: kein Spalt, nichts verdeckt. Schau senkrecht von oben.</p>
+    <div class="stage" id="ringStage"><div id="disc"></div></div>
+    <div class="tapewrap">
+      <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises" aria-valuemin="13" aria-valuemax="23">
+        <div class="pad"></div><div class="track" id="track"></div><div class="pad"></div>
+      </div>
+      <div class="mark"></div>
+    </div>
+    <div class="tapectl">
+      <button type="button" data-ring="-1" aria-label="Kleiner">−</button>
+      <span class="soft">Zum Einstellen wischen</span>
+      <button type="button" data-ring="1" aria-label="Größer">+</button>
+    </div>
+    <input type="hidden" id="ring" value="17.5">
+    <button type="button" class="main" id="toResult">Ergebnis anzeigen</button>
+    <button type="button" id="back1">Bildschirm neu einstellen</button>
+  </section>
+
+  <section id="s3" hidden>
+    <div class="result">
+      <p class="soft">Deine Ringgröße (Innenumfang in mm)</p>
+      <div class="big" id="size"></div>
+      <p id="shop"></p>
+      <p class="soft" id="detail"></p>
+    </div>
+    <div class="flex">
+      <h3 id="flexTitle">Ringe, die sich <b>dir</b> anpassen</h3>
+      <p class="soft sub" id="flexSub">Unsere verstellbaren und offenen Ringe</p>
+      <div class="swipe" id="flexRow"></div>
+      <a class="btn" href="https://aura-axesuar.de/collections/ringe?filter.v.t.shopify.ring-size=gid%3A%2F%2Fshopify%2FTaxonomyValue%2F26421" target="_blank" rel="noopener">Alle verstellbaren &amp; offenen Ringe ansehen</a>
+    </div>
+    <div id="fixedBox" class="flex">
+      <h3>Ringe in <b>deiner</b> Größe</h3>
+      <p class="soft sub" id="fixedSize"></p>
+      <div class="swipe" id="fixedRow"></div>
+      <a class="btn" id="allFixed" target="_blank" rel="noopener"></a>
+    </div>
+    <p class="soft">Die Messung am Bildschirm ist eine Orientierung, keine Garantie.</p>
+    <button type="button" class="main" id="back2">Noch einmal messen</button>
+    <button type="button" id="copy">Messwerte kopieren (Test)</button>
+    <p class="soft" id="report"></p>
+  </section>
+</main>
+<script>
+(function () {
+  var CARD_W = 53.98, CARD_H = 85.6;
+  function $(id) { return document.getElementById(id); }
+  var cal = $('cal'), ring = $('ring');
+
+  var calTouched = false;
+  function placeHandle(w, h) {
+    var full = $('cardStage').clientWidth;
+    if (!full) return;
+    // Ecke der Karte
+    var x = (full + w) / 2, y = 8 + h;
+    // Griff ragt nach außen aus der Ecke, bleibt aber auf dem Bildschirm
+    var cx = Math.min(full - 24, x + 9), cy = y + 9;
+    $('handle').style.left = (cx - 36) + 'px';
+    $('handle').style.top = (cy - 17) + 'px';
+  }
+  function draw() {
+    var k = parseFloat(cal.value), d = parseFloat(ring.value);
+    var w = CARD_W * k, h = CARD_H * k;
+    $('card').style.width = w + 'px';
+    $('card').style.height = h + 'px';
+    placeHandle(w, h);
+    $('disc').style.width = $('disc').style.height = (d * k) + 'px';
+    var mm = d.toFixed(1).replace('.', ',');
+    $('tape').setAttribute('aria-valuenow', d);
+    $('tape').setAttribute('aria-valuetext', mm + ' mm');
+  }
+
+  var tape = $('tape');
+  for (var i = 0; i <= 100; i++) {
+    var t = document.createElement('div');
+    t.className = 'tick' + (i % 10 === 0 ? ' full' : i % 5 === 0 ? ' half' : '');
+    t.style.left = (i * 10) + 'px';
+    if (i % 10 === 0) { var l = document.createElement('span'); l.textContent = (13 + i / 10) + ' mm'; t.appendChild(l); }
+    $('track').appendChild(t);
+  }
+
+  // Balken unter dem Maßstab: 13 mm = 0 px, 1 mm = 100 px
+  var bands = document.createElement('div');
+  bands.className = 'bands';
+  [['Kinder', 14.3], ['Damen', 17.8], ['Herren', 21.2]].forEach(function (b) {
+    var l = document.createElement('span'); l.textContent = b[0]; l.style.left = ((b[1] - 13) * 100) + 'px'; bands.appendChild(l);
+  });
+  $('track').appendChild(bands);
+
+  function setRing(d) {
+    ring.value = Math.min(23, Math.max(13, Math.round(d * 10) / 10)).toFixed(1);
+    draw();
+  }
+  function syncTape() { tape.scrollLeft = Math.round((parseFloat(ring.value) - 13) * 100); }
+  function stepRing(n) { setRing(parseFloat(ring.value) + n * 0.1); syncTape(); }
+
+  tape.addEventListener('scroll', function () { setRing(13 + tape.scrollLeft / 100); });
+  tape.addEventListener('keydown', function (e) {
+    var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (n) { e.preventDefault(); stepRing(n); }
+  });
+  var dragX = null;
+  tape.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') { dragX = e.clientX; tape.setPointerCapture(e.pointerId); }
+  });
+  tape.addEventListener('pointermove', function (e) {
+    if (dragX !== null) { tape.scrollLeft += dragX - e.clientX; dragX = e.clientX; }
+  });
+  tape.addEventListener('pointerup', function () { dragX = null; });
+  tape.addEventListener('pointercancel', function () { dragX = null; });
+
+  function show(n) {
+    ['s1', 's2', 's3'].forEach(function (id, i) { $(id).hidden = i !== n - 1; });
+    document.querySelectorAll('.steps i').forEach(function (el, i) { el.classList.toggle('on', i < n); });
+    if (n === 2) syncTape();
+    window.scrollTo(0, 0);
+    if (n === 1) draw();
+  }
+
+  function shopText(u) {
+    var r = Math.round(u);
+    if (r < 52 || r > 62) return 'Unsere festen Ringe gibt es in den Größen 52 bis 62. Vielleicht ist bei den verstellbaren und offenen Ringen einer für dich dabei.';
+    var label = r <= 54 ? '6 (52–54)' : r <= 56 ? '7 (55–56)' : r <= 59 ? '8 (57–59)' : '9 (60–62)';
+    var near = [54.5, 56.5, 59.5].some(function (b) { return Math.abs(u - b) < 0.6; });
+    return 'Bei unseren festen Ringen: Größe ' + label + '.' +
+      (near ? '\nDu liegst nah an der Grenze zur Nachbargröße.\n\nVielleicht magst du etwas mehr Spielraum? Unsere verstellbaren und offenen Ringe gehen entspannt mit.' : '');
+  }
+
+  // Stand 12.12.2026 aus dem Shop; beim Einbau ins Theme kommt das live aus den Produktdaten
+  var IMG = 'https://cdn.shopify.com/s/files/1/0870/2545/1344/files/';
+  var FIXED = [
+    { n: 'Aurelia – Klassischer Ring', h: 'aurelia-klassischer-ring', i: '00656AX04S00450CZ06_300x300_crop_center.jpg?v=1766064498', s: ['6', '7', '8', '9'] },
+    { n: 'Luna – Klassischer Ring', h: 'luna-klassischer-ring', i: '00472AX04G00982CZ07_300x300_crop_center.jpg?v=1762781734', s: ['7'] },
+    { n: 'Starlite – Ring', h: 'starlite-ring', i: '00119AX04S00557CZ06_300x300_crop_center.jpg?v=1761151906', s: ['6', '7', '8', '9'] },
+    { n: 'Eternity – Klassischer Ring', h: 'eternity-klassischer-ring', i: '00116AX04S00624CZ06_3e120a0d-8a00-4c35-be2e-69fffe3c1221_300x300_crop_center.jpg?v=1793990665', s: ['6', '7', '8'] },
+    { n: 'Knoten – Klassischer Ring', h: 'knoten-klassischer-ring', i: '00522AX04G01797CZ08_300x300_crop_center.jpg?v=1762030283', s: ['7', '8'] }
+  ];
+  // Fest gewählt: stehen immer vorne (im Theme später als Blöcke, frei wählbar)
+  var PINNED = [
+    { n: 'Drop – Verstellbarer Ring', h: 'drop-verstellbarer-ring', i: '00469AX04G00949XXAD_300x300_crop_center.jpg?v=1762780785' },
+    { n: 'Vine – Verstellbarer Ring', h: 'vine-verstellbarer-ring', i: '00511AX04G00525XXAD_300x300_crop_center.jpg?v=1762800456' }
+  ];
+  // Bei Herrengrößen vorne (laut Beschreibung unisex)
+  var MEN = [
+    { n: 'Woven – Verstellbarer Ring', h: 'woven-verstellbarer-ring', i: '00491AX04S00729XXAD_300x300_crop_center.jpg?v=1762789174' },
+    { n: 'Branch – Verstellbarer Ring', h: 'branch-verstellbarer-ring', i: '00500AX04S00804XXAD_300x300_crop_center.jpg?v=1762793974' }
+  ];
+  // Aus diesem Vorrat wird bei jeder Messung neu gemischt
+  var POOL = [
+    { n: 'Lyra – Verstellbarer Ring', h: 'lyra-verstellbarer-ring', i: '00615AX04G00469CZAD_300x300_crop_center.jpg?v=1763150715' },
+    { n: 'Flow – Verstellbarer Ring', h: 'flow-verstellbarer-ring', i: '00519AX04G01299XXAD_300x300_crop_center.jpg?v=1762802412' },
+    { n: 'Wave – Verstellbarer Ring', h: 'wave-verstellbarer-ring-1', i: '00517AX04G01671XXAD_300x300_crop_center.jpg?v=1762802100' },
+    { n: 'Rhea – Verstellbarer Ring', h: 'rhea-verstellbarer-ring', i: '00513AX04G01090XXAD_300x300_crop_center.jpg?v=1762801027' },
+    { n: 'Ridge – Verstellbarer Ring', h: 'ridge-verstellbarer-ring', i: '00510AX04S00547XXAD_300x300_crop_center.jpg?v=1762799896' },
+    { n: 'Terra – Verstellbarer Ring', h: 'terra-verstellbarer-ring', i: '00508AX04S00837XXAD_300x300_crop_center.jpg?v=1762798074' },
+    { n: 'Atlas – Verstellbarer Ring', h: 'atlas-verstellbarer-ring', i: '00504AX04S01110XXAD_300x300_crop_center.jpg?v=1762796316' },
+    { n: 'Curve – Offener Ring', h: 'curve-offener-ring', i: '00487AX04G00491CZAD_300x300_crop_center.jpg?v=1762787156' },
+    { n: 'T-Linie – Offener Ring', h: 't-linie-offener-ring', i: '00481AX04G00536CZAD_300x300_crop_center.jpg?v=1762785360' },
+    { n: 'Fluid – Offener Ring', h: 'fluid-offener-ring', i: '00479AX04G01139XXAD_300x300_crop_center.jpg?v=1762783315' },
+    { n: 'Liana – Offener Ring', h: 'liana-ear-cuff', i: '00463AX04G01239XXAD_300x300_crop_center.jpg?v=1762540603' },
+    { n: 'Linéa – Offener Ring', h: 'linea-offener-ring', i: '00168AX04G01185CZAD_1_300x300_crop_center.jpg?v=1761239022' },
+    { n: 'Sway – Offener Ring', h: 'sway-offener-ring', i: '00187AX04S00550CZAD_300x300_crop_center.png?v=1761333562' }
+  ];
+
+  function mix(list, n) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a.slice(0, n);
+  }
+
+  function sizeKey(u) {
+    var r = Math.round(u);
+    if (r < 52 || r > 62) return null;
+    return r <= 54 ? '6' : r <= 56 ? '7' : r <= 59 ? '8' : '9';
+  }
+
+  function cards(grid, list) {
+    grid.textContent = '';
+    list.forEach(function (p) {
+      var a = document.createElement('a'), img = document.createElement('img'), t = document.createElement('span');
+      a.href = 'https://aura-axesuar.de/products/' + p.h; a.target = '_blank'; a.rel = 'noopener';
+      img.src = IMG + p.i; img.alt = p.n; t.textContent = p.n;
+      a.appendChild(img); a.appendChild(t); grid.appendChild(a);
+    });
+  }
+
+  function result() {
+    var d = parseFloat(ring.value), u = d * Math.PI;
+    $('size').textContent = Math.round(u);
+    $('shop').textContent = shopText(u);
+    var key = sizeKey(u), fit = FIXED.filter(function (p) { return p.s.indexOf(key) > -1; }).slice(0, 4);
+    $('fixedBox').hidden = fit.length === 0;
+    cards($('fixedRow'), fit);
+    if (key) $('fixedSize').textContent = 'Größe ' + key + ' (' + { '6': '52–54', '7': '55–56', '8': '57–59', '9': '60–62' }[key] + ')';
+    $('fixedRow').scrollLeft = 0;
+    $('flexTitle').innerHTML = key ? 'Ringe, die sich <b>dir</b> anpassen' : 'Verstellbare &amp; offene Ringe';
+    $('flexSub').hidden = !key;
+    cards($('flexRow'), (Math.round(u) > 62 ? MEN : PINNED).concat(mix(POOL, 2)).slice(0, 4));
+    $('flexRow').scrollLeft = 0;
+    if (key) {
+      var ID = { '6': '17281', '7': '17284', '8': '17286', '9': '17288' };
+      $('allFixed').textContent = 'Alle Ringe in Größe ' + key + ' ansehen';
+      $('allFixed').href = 'https://aura-axesuar.de/collections/ringe?filter.v.t.shopify.ring-size=' + encodeURIComponent('gid://shopify/TaxonomyValue/' + ID[key]);
+    }
+    $('detail').textContent = 'Innendurchmesser ' + d.toFixed(1).replace('.', ',') + ' mm';
+    $('report').textContent = '';
+    show(3);
+  }
+
+  function nudge(input, delta) {
+    setCal(parseFloat(input.value) + delta);
+  }
+  var KSTEP = 0.05; // Raster: ein Schritt = 0,05 px/mm
+  function setCal(v) {
+    cal.value = (Math.round(Math.min(9, Math.max(3, v)) / KSTEP) * KSTEP).toFixed(2);
+    draw();
+  }
+  function touchCal() { calTouched = true; $('calAlert').hidden = true; }
+
+  var drag = null;
+  $('handle').addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    drag = { x: e.clientX, y: e.clientY, k: parseFloat(cal.value) };
+    this.setPointerCapture(e.pointerId);
+  });
+  $('handle').addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var a = CARD_W / 2, b = CARD_H;
+    touchCal();
+    setCal(drag.k + ((e.clientX - drag.x) * a + (e.clientY - drag.y) * b) / (a * a + b * b));
+  });
+  $('handle').addEventListener('pointerup', function () { drag = null; });
+  $('handle').addEventListener('pointercancel', function () { drag = null; });
+  window.addEventListener('resize', draw);
+
+  cal.addEventListener('input', function () { touchCal(); draw(); });
+  document.querySelectorAll('[data-cal]').forEach(function (b) {
+    b.addEventListener('click', function () { touchCal(); nudge(cal, KSTEP * b.dataset.cal); });
+  });
+  document.querySelectorAll('[data-ring]').forEach(function (b) {
+    b.addEventListener('click', function () { stepRing(Number(b.dataset.ring)); });
+  });
+  $('toRing').addEventListener('click', function () {
+    if (!calTouched) { $('calAlert').hidden = false; return; }
+    show(2);
+  });
+  $('toResult').addEventListener('click', result);
+  $('back1').addEventListener('click', function () { show(1); });
+  $('back2').addEventListener('click', function () { show(2); });
+  $('copy').addEventListener('click', function () {
+    var text = 'Ergebnis ' + $('size').textContent + ', Durchmesser ' + ring.value + ' mm, Maßstab ' +
+      cal.value + ' px/mm (Karte), Bildschirm ' + screen.width + 'x' + screen.height + ' @' + window.devicePixelRatio;
+    $('report').textContent = text;
+    try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+  });
+
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', function () {
+      $('zoomWarn').hidden = Math.abs(visualViewport.scale - 1) < 0.02;
+    });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
