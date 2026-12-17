@@ -362,10 +362,16 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
     $('measured').value = ''; $('fMeasured').classList.remove('bad'); $('ringAlert').hidden = true;
     show('sRing');
   }
+  // iPhone: erwarteter Bereich je Bildschirmgruppe (ca. ±3 %, nach Herstellerangaben)
+  function cardOff(k) {
+    if (!/iPhone/.test(navigator.userAgent)) return false;
+    var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.85, 6.2];
+    return k < r[0] - 0.001 || k > r[1] + 0.001;
+  }
   $('toRing').addEventListener('click', function () {
     if (!calTouched) { $('calAlert').hidden = false; return; }
-    // iPhones liegen bei etwa 6,0 bis 6,4 px/mm: grobe Abweichung einmal nachfragen
-    if (/iPhone/.test(navigator.userAgent) && (k() < 5.8 || k() > 6.6) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
+    if (cardOff(+k()) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
     if (rings.length && !ringTouched) { show('sRing'); } else { startRing(); }
   });
   $('recal').addEventListener('click', function () { show('sCal'); });
@@ -435,7 +441,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: 'V4 | ' + navigator.userAgent,
+      browser: 'V5 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
