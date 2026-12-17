@@ -27,14 +27,16 @@
   #card { font-size:17px; }
   #card small { font-size:15px; }
   #handle { position:absolute; width:72px; height:34px; padding:0; border:0; border-radius:999px; background:var(--gold); color:#fff; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; touch-action:none; cursor:nwse-resize; }
-  .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, rgba(230,216,196,0) 14%, #e6d8c4 19%, #e6d8c4 37%, #d3b894 40%, #d3b894 65%, #b7a596 68%, #b7a596 81%, rgba(183,165,150,0) 86%); }
+  .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, #e6d8c4 0 33.333%, #d3b894 33.333% 66.667%, #b7a596 66.667% 100%); }
   .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
   .alert { color:#b3261e; }
   #cardStage { padding-top:2px; }
   .how p { margin:6px 8px; }
-  .tapectl { width:238px; margin:0 auto; padding-left:0 !important; padding-right:0 !important; }
+  .tapectl { width:272px; margin:0 auto; padding-left:0 !important; padding-right:0 !important; }
   #s1 button.main { display:block; width:216px; margin-left:auto; margin-right:auto; padding:0; }
-  #s2 button.main, #back1 { display:block; width:238px; margin-left:auto; margin-right:auto; padding:0; }
+  #s2 button.main, #back1 { display:block; width:272px; height:52px; font-size:16px; margin-left:auto; margin-right:auto; padding:0; }
+  .tapectl button { min-width:52px; width:52px; height:52px; padding:0; font-size:20px; }
+  #note { border-top:1px solid var(--line); margin:18px 8px 12px; padding-top:12px; }
   #calRow { max-width:216px; margin:-30px auto 0; padding:0; gap:8px; position:relative; }
   #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
   #calRow input { height:36px; }
@@ -108,7 +110,7 @@
     <div class="how">
       <p>Lege einen gut passenden Ring flach auf den Kreis.</p>
       <p>Der Kreis soll die <b>Öffnung</b> genau ausfüllen:<br>→ kein Spalt<br>→ nichts verdeckt</p>
-      <p>Schau senkrecht von oben.</p>
+      <p><b>Schau senkrecht von oben.</b></p>
     </div>
     <div class="stage" id="ringStage"><div id="disc"></div></div>
     <div class="tapewrap">
@@ -146,9 +148,9 @@
       <div class="swipe" id="fixedRow"></div>
       <a class="btn" id="allFixed" target="_blank" rel="noopener"></a>
     </div>
-    <p class="soft">Die Messung am Bildschirm ist eine Orientierung, keine Garantie.</p>
+    <p class="soft" id="note">Die Messung am Bildschirm ist eine Orientierung, keine Garantie.</p>
     <button type="button" class="main" id="back2">Noch einmal messen (zurück)</button>
-    <button type="button" id="restart">Von vorne starten</button>
+    <button type="button" class="main" id="restart">Ganz neu beginnen</button>
   </section>
 </main>
 <script>
@@ -194,7 +196,7 @@
   // Balken unter dem Maßstab: 10 mm = 0 px, 1 mm = 100 px
   var bands = document.createElement('div');
   bands.className = 'bands';
-  [['Kinder', 14.2], ['Damen', 17.8], ['Herren', 21.2]].forEach(function (b) {
+  [['Kinder', 12.5], ['Damen', 17.5], ['Herren', 22.5]].forEach(function (b) {
     var l = document.createElement('span'); l.textContent = b[0]; l.style.left = ((b[1] - 10) * 100) + 'px'; bands.appendChild(l);
   });
   $('track').appendChild(bands);
