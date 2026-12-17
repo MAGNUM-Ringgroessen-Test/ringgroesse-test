@@ -29,10 +29,10 @@
   .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, rgba(230,216,196,0) 14%, #e6d8c4 19%, #e6d8c4 37%, #d3b894 40%, #d3b894 65%, #b7a596 68%, #b7a596 81%, rgba(183,165,150,0) 86%); }
   .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
   .alert { color:#b3261e; }
+  #cardStage { padding-top:2px; }
   #calRow { max-width:236px; margin:-38px auto 0; padding:0; gap:8px; position:relative; }
   #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
-  #calRow input { height:36px; }
-  #s1 button.main { margin-top:8px; }
+  #calRow button.main { flex:1; width:auto; margin:0; padding:0; }
   button.link { border:0; text-decoration:underline; font-size:12px; color:var(--soft); }
   #ringStage { min-height:200px; align-items:center; }
   #disc { flex:none; border-radius:50%; background:var(--gold); }
@@ -90,11 +90,11 @@
     </div>
     <div class="row" id="calRow">
       <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
-      <input type="range" id="cal" min="3" max="9" step="0.05" value="5" aria-label="Breite des Feldes">
+      <input type="hidden" id="cal" value="5">
+      <button type="button" class="main" id="toRing">Passt, weiter</button>
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
-    <button type="button" class="main" id="toRing">Passt, weiter</button>
   </section>
 
   <section id="s2" hidden>
@@ -159,7 +159,7 @@
     $('handle').style.left = (cx - 36) + 'px';
     $('handle').style.top = (cy - 17) + 'px';
     // Bei sehr schmaler Karte käme der Griff dem Regler in die Quere: dann Regler tiefer
-    $('calRow').style.marginTop = cx - 30 < full / 2 + 112 ? '6px' : '-38px';
+    $('calRow').style.marginTop = cx - 30 < full / 2 + 116 ? '6px' : '-38px';
   }
   function draw() {
     var k = parseFloat(cal.value), d = parseFloat(ring.value);
@@ -336,7 +336,6 @@
   $('handle').addEventListener('pointercancel', function () { drag = null; });
   window.addEventListener('resize', draw);
 
-  cal.addEventListener('input', function () { touchCal(); draw(); });
   document.querySelectorAll('[data-cal]').forEach(function (b) {
     b.addEventListener('click', function () { touchCal(); nudge(cal, KSTEP * b.dataset.cal); });
   });
