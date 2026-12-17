@@ -31,6 +31,7 @@
   .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
   .alert { color:#b3261e; }
   #cardStage { padding-top:2px; }
+  .how p { margin:6px 8px; }
   #calRow { max-width:216px; margin:-30px auto 0; padding:0; gap:8px; position:relative; }
   #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
   #calRow input { height:36px; }
@@ -96,12 +97,16 @@
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
-    <button type="button" class="main" id="toRing">Passt, weiter</button>
+    <button type="button" class="main" id="toRing">Passt, weiter...</button>
   </section>
 
   <section id="s2" hidden>
     <h2>2. Ring auflegen</h2>
-    <p>Lege einen gut passenden Ring flach auf den Kreis. Der Kreis soll die <b>Öffnung</b> genau ausfüllen: kein Spalt, nichts verdeckt. Schau senkrecht von oben.</p>
+    <div class="how">
+      <p>Lege einen gut passenden Ring flach auf den Kreis.</p>
+      <p>Der Kreis soll die <b>Öffnung</b> genau ausfüllen:<br>– kein Spalt<br>– nichts verdeckt</p>
+      <p>Schau senkrecht von oben.</p>
+    </div>
     <div class="stage" id="ringStage"><div id="disc"></div></div>
     <div class="tapewrap">
       <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises" aria-valuemin="10" aria-valuemax="25">
@@ -116,7 +121,7 @@
     </div>
     <input type="hidden" id="ring" value="17.5">
     <button type="button" class="main" id="toResult">Ergebnis anzeigen</button>
-    <button type="button" id="back1">Bildschirm neu einstellen</button>
+    <button type="button" id="back1">Karte neu einstellen (zurück)</button>
   </section>
 
   <section id="s3" hidden>
