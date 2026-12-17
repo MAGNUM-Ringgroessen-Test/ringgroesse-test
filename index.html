@@ -366,7 +366,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   function cardOff(k) {
     if (!/iPhone/.test(navigator.userAgent)) return false;
     var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
-    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.85, 6.2];
+    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.9, 6.15];
     return k < r[0] - 0.001 || k > r[1] + 0.001;
   }
   $('toRing').addEventListener('click', function () {
@@ -441,7 +441,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: 'V5 | ' + navigator.userAgent,
+      browser: 'V6 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
