@@ -46,7 +46,7 @@
   .tape { display:flex; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; cursor:grab; touch-action:pan-x; user-select:none; -webkit-user-select:none; }
   .tape::-webkit-scrollbar { display:none; }
   .pad { flex:0 0 50%; }
-  .track { flex:0 0 1000px; position:relative; height:44px; }
+  .track { flex:0 0 1500px; position:relative; height:74px; }
   .tick { position:absolute; top:8px; width:1px; height:10px; margin-left:-.5px; background:var(--soft); }
   .tick.half { height:18px; }
   .tick.full { height:26px; background:var(--ink); }
@@ -59,6 +59,31 @@
   .check { display:block; margin:18px auto 8px; }
   .draw svg { display:block; width:100%; max-width:300px; margin:0 auto; }
   #zoomWarn { background:#fff3cd; border-radius:8px; padding:8px; }
+
+  /* Version 2: Gestaltung wie im abgenommenen Tool (17.12.2026) */
+  main { padding:6px 8px 48px; }
+  h1 { font-size:17px; margin:0; }
+  h2 { margin:6px 0 2px; }
+  p { line-height:1.6; margin:6px 8px; }
+  .steps { padding:4px 8px 0; }
+  #cardStage { margin-top:0; padding:2px 0 40px; }
+  #card { flex-direction:column; padding:12px; font-size:17px; line-height:1.6; }
+  #card small { font-size:15px; }
+  #handle { width:72px; height:34px; min-width:0; border-radius:999px; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; }
+  #calRow { max-width:216px; margin:-30px auto 0; padding:0; gap:8px; position:relative; }
+  #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
+  #calRow input { height:36px; }
+  button.main { width:272px; height:44px; margin:12px auto 0; padding:0; font-size:16px; }
+  #toRing { width:216px; margin-top:8px; font-size:14px; }
+  button.back { width:272px; margin:8px auto 0; padding:0; }
+  .how p { margin:6px 8px; }
+  #ringStage { min-height:200px; }
+  .tapewrap { margin:4px 8px 0; }
+  .tapectl { width:272px; margin:0 auto; padding:4px 0 0; }
+  .tapectl button { min-width:44px; width:44px; height:44px; padding:0; font-size:20px; }
+  .mark { height:40px; }
+  .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, #e6d8c4 0 29%, #d3b894 38% 62%, #b7a596 71% 100%); }
+  .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
 </style>
 </head>
 <body>
@@ -100,26 +125,30 @@
 
   <section id="sCal" hidden>
     <h2>Bildschirm einstellen</h2>
-    <p>Lege eine Karte hochkant auf das Feld. Es soll genau so <b>breit</b> sein wie die Karte.</p>
+    <p>Leg deine <b>Karte</b> hochkant auf das Feld<br>und pass es an, bis beides gleich <b>breit</b> ist.</p>
     <div class="stage" id="cardStage">
-      <div id="card">Karte hier auflegen</div>
+      <div id="card">Deine Karte hier auflegen<br><small>Bankkarte<br>Gesundheitskarte<br>Führerschein</small></div>
       <button type="button" id="handle" aria-label="Feld ziehen">
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5L17 17M17 8V17H8M5 14V5H14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M2 7H32M8 1L2 7L8 13M26 1L32 7L26 13" stroke="currentColor" stroke-width="2" fill="none"/></svg>
       </button>
     </div>
-    <div class="row">
+    <div class="row" id="calRow">
       <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
       <input type="range" id="cal" min="3" max="9" step="0.05" value="5" aria-label="Breite des Feldes">
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
-    <button type="button" class="main" id="toRing">Passt, weiter</button>
+    <button type="button" class="main" id="toRing">Passt, weiter...</button>
     <button type="button" class="back" data-back="sCal">Zurück</button>
   </section>
 
   <section id="sRing" hidden>
     <h2 id="ringTitle"></h2>
-    <p>Lege den Ring flach auf den Kreis. Der Kreis soll die <b>Öffnung</b> genau ausfüllen. Schau senkrecht von oben.</p>
+    <div class="how">
+      <p>Lege den Ring flach auf den Kreis.</p>
+      <p>Der Kreis soll die <b>Öffnung</b> genau ausfüllen:<br>→ kein Spalt<br>→ nichts verdeckt</p>
+      <p><b>Schau senkrecht von oben.</b></p>
+    </div>
     <div id="ringStage"><div id="disc"></div></div>
     <div class="tapewrap">
       <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises">
@@ -133,9 +162,10 @@
       <button type="button" data-ring="1" aria-label="Größer">+</button>
     </div>
     <p class="alert" id="ringAlert" hidden>Bitte stelle zuerst den Kreis ein.</p>
-    <button type="button" class="main" id="toMeasure">Passt, weiter</button>
+    <p class="alert" id="rangeAlert" hidden>In diesem Test gehen nur Ringe von 13 bis 23 mm. Bitte prüfe den Kreis oder nimm einen anderen Ring.</p>
+    <button type="button" class="main" id="toMeasure">Passt, weiter...</button>
     <button type="button" class="back" data-back="sRing">Zurück</button>
-    <button type="button" class="plain" id="recal">Bildschirm neu einstellen</button>
+    <button type="button" class="plain" id="recal">Karte neu einstellen</button>
   </section>
 
   <section id="sMeasure" hidden>
@@ -187,7 +217,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   var CARD_W = 53.98, CARD_H = 85.6, MIN_RINGS = 3, MAX_RINGS = 10;
   function $(id) { return document.getElementById(id); }
   var cal = $('cal'), tape = $('tape');
-  var diameter = 15, rings = [], calTouched = false, ringTouched = false, corrected = false;
+  var diameter = 17.5, rings = [], calTouched = false, ringTouched = false, corrected = false;
   var runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   var SECTIONS = ['sInfo', 'sCal', 'sRing', 'sMeasure', 'sResult', 'sSend', 'sDone'];
@@ -218,8 +248,13 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
     $('card').style.width = w + 'px';
     $('card').style.height = h + 'px';
     var full = $('cardStage').clientWidth;
-    $('handle').style.left = Math.min(full - 44, (full + w) / 2 - 22) + 'px';
-    $('handle').style.top = (h - 22) + 'px';
+    if (!full) return;
+    var x = (full + w) / 2, y = 8 + h;
+    var cx = Math.min(full - 24, x + 9), cy = y + 9;
+    $('handle').style.left = (cx - 36) + 'px';
+    $('handle').style.top = (cy - 17) + 'px';
+    // Bei sehr schmaler Karte käme der Griff dem Regler in die Quere: dann Regler tiefer
+    $('calRow').style.marginTop = cx - 24 < full / 2 + 108 ? '6px' : '-30px';
   }
   var drag = null;
   $('handle').addEventListener('pointerdown', function (e) {
@@ -243,18 +278,24 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   window.addEventListener('resize', function () { if (!$('sCal').hidden) drawCard(); });
 
   // Ring: Striche ohne Zahlen, damit niemand den Wert abliest
-  for (var i = 0; i <= 100; i++) {
+  for (var i = 0; i <= 150; i++) {
     var t = document.createElement('div');
     t.className = 'tick' + (i % 10 === 0 ? ' full' : i % 5 === 0 ? ' half' : '');
     t.style.left = (i * 10) + 'px';
     $('track').appendChild(t);
   }
+  var bands = document.createElement('div');
+  bands.className = 'bands';
+  [['Kinder', 12.5], ['Damen', 17.5], ['Herren', 22.5]].forEach(function (b) {
+    var l = document.createElement('span'); l.textContent = b[0]; l.style.left = ((b[1] - 10) * 100) + 'px'; bands.appendChild(l);
+  });
+  $('track').appendChild(bands);
   function drawDisc() { $('disc').style.width = $('disc').style.height = (diameter * k()) + 'px'; }
-  function setDiameter(d) { diameter = Math.round(Math.min(23, Math.max(13, d)) * 10) / 10; drawDisc(); }
-  function syncTape() { tape.scrollLeft = Math.round((diameter - 13) * 100); }
-  function touchRing() { ringTouched = true; $('ringAlert').hidden = true; }
+  function setDiameter(d) { diameter = Math.round(Math.min(25, Math.max(10, d)) * 10) / 10; drawDisc(); }
+  function syncTape() { tape.scrollLeft = Math.round((diameter - 10) * 100); }
+  function touchRing() { ringTouched = true; $('ringAlert').hidden = true; $('rangeAlert').hidden = true; }
   function stepRing(n) { touchRing(); setDiameter(diameter + n * 0.1); syncTape(); }
-  tape.addEventListener('scroll', function () { if (!$('sRing').hidden) setDiameter(13 + tape.scrollLeft / 100); });
+  tape.addEventListener('scroll', function () { if (!$('sRing').hidden) setDiameter(10 + tape.scrollLeft / 100); });
   ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { tape.addEventListener(ev, touchRing, { passive: true }); });
   tape.addEventListener('keydown', function (e) {
     var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
@@ -314,7 +355,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
     $(x[0]).addEventListener(x[2], function () { $(x[1]).classList.remove('bad'); });
   });
   function startRing() {
-    diameter = 15; ringTouched = false; corrected = false;
+    diameter = 17.5; ringTouched = false; corrected = false;
     $('measured').value = ''; $('fMeasured').classList.remove('bad'); $('ringAlert').hidden = true;
     show('sRing');
   }
@@ -325,6 +366,8 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   $('recal').addEventListener('click', function () { show('sCal'); });
   $('toMeasure').addEventListener('click', function () {
     if (!ringTouched) { $('ringAlert').hidden = false; return; }
+    // Das Empfangsskript nimmt nur 13 bis 23 mm an
+    if (diameter < 13 || diameter > 23) { $('rangeAlert').hidden = false; return; }
     $('measureTitle').textContent = 'Ring ' + (rings.length + 1) + ' messen';
     drawTool('drawing');
     show('sMeasure');
@@ -387,7 +430,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: navigator.userAgent,
+      browser: 'V2 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
