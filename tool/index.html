@@ -32,7 +32,8 @@
   .alert { color:#b3261e; }
   #cardStage { padding-top:2px; }
   .how p { margin:6px 8px; }
-  .tapectl { justify-content:center !important; gap:14px; }
+  .tapectl { width:216px; margin:0 auto; padding-left:0 !important; padding-right:0 !important; }
+  #s1 button.main, #s2 button.main, #back1, #back2, #restart { display:block; width:216px; margin-left:auto; margin-right:auto; padding:0; }
   #calRow { max-width:216px; margin:-30px auto 0; padding:0; gap:8px; position:relative; }
   #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
   #calRow input { height:36px; }
@@ -145,9 +146,8 @@
       <a class="btn" id="allFixed" target="_blank" rel="noopener"></a>
     </div>
     <p class="soft">Die Messung am Bildschirm ist eine Orientierung, keine Garantie.</p>
-    <button type="button" class="main" id="back2">Noch einmal messen</button>
-    <button type="button" id="copy">Messwerte kopieren (Test)</button>
-    <p class="soft" id="report"></p>
+    <button type="button" class="main" id="back2">Noch einmal messen (zurück)</button>
+    <button type="button" id="restart">Von vorne starten</button>
   </section>
 </main>
 <script>
@@ -314,7 +314,6 @@
       $('allFixed').href = 'https://aura-axesuar.de/collections/ringe?filter.v.t.shopify.ring-size=' + encodeURIComponent('gid://shopify/TaxonomyValue/' + ID[key]);
     }
     $('detail').textContent = 'Innendurchmesser ' + d.toFixed(1).replace('.', ',') + ' mm';
-    $('report').textContent = '';
     show(3);
   }
 
@@ -358,12 +357,7 @@
   $('toResult').addEventListener('click', result);
   $('back1').addEventListener('click', function () { show(1); });
   $('back2').addEventListener('click', function () { show(2); });
-  $('copy').addEventListener('click', function () {
-    var text = 'Ergebnis ' + $('size').textContent + ', Durchmesser ' + ring.value + ' mm, Maßstab ' +
-      cal.value + ' px/mm (Karte), Bildschirm ' + screen.width + 'x' + screen.height + ' @' + window.devicePixelRatio;
-    $('report').textContent = text;
-    try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
-  });
+  $('restart').addEventListener('click', function () { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); location.reload(); });
 
   if (window.visualViewport) {
     visualViewport.addEventListener('resize', function () {
