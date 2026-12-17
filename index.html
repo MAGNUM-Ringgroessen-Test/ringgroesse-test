@@ -84,6 +84,8 @@
   .mark { height:40px; }
   .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, #e6d8c4 0 29%, #d3b894 38% 62%, #b7a596 71% 100%); }
   .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
+  /* Dunkler Rand: ist der Kreis zu groß, verschwindet er unter dem Ring */
+  #disc { border:2px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -146,7 +148,7 @@
     <h2 id="ringTitle"></h2>
     <div class="how">
       <p>Lege den Ring flach auf den Kreis.</p>
-      <p>Der Kreis soll die <b>Öffnung</b> genau ausfüllen:<br>→ kein Spalt<br>→ nichts verdeckt</p>
+      <p>Vergrößere den Kreis, bis er die <b>Öffnung</b> ausfüllt:<br>→ kein Spalt mehr<br>→ der <b>dunkle Rand</b> ist noch ganz zu sehen</p>
       <p><b>Schau senkrecht von oben.</b></p>
     </div>
     <div id="ringStage"><div id="disc"></div></div>
@@ -217,7 +219,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   var CARD_W = 53.98, CARD_H = 85.6, MIN_RINGS = 3, MAX_RINGS = 10;
   function $(id) { return document.getElementById(id); }
   var cal = $('cal'), tape = $('tape');
-  var diameter = 17.5, rings = [], calTouched = false, ringTouched = false, corrected = false;
+  var diameter = 13, rings = [], calTouched = false, ringTouched = false, corrected = false;
   var runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   var SECTIONS = ['sInfo', 'sCal', 'sRing', 'sMeasure', 'sResult', 'sSend', 'sDone'];
@@ -355,7 +357,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
     $(x[0]).addEventListener(x[2], function () { $(x[1]).classList.remove('bad'); });
   });
   function startRing() {
-    diameter = 17.5; ringTouched = false; corrected = false;
+    diameter = 13; ringTouched = false; corrected = false;
     $('measured').value = ''; $('fMeasured').classList.remove('bad'); $('ringAlert').hidden = true;
     show('sRing');
   }
@@ -430,7 +432,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: 'V2 | ' + navigator.userAgent,
+      browser: 'V3 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
