@@ -105,6 +105,7 @@
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
     </div>
     <p class="alert" id="calAlert" hidden>Bitte stelle zuerst die Breite ein.</p>
+    <p class="alert" id="fitAlert" hidden>Schau noch mal: Die Karte soll genau auf das Feld passen. Passt sie, tippe noch einmal auf „Passt, weiter...“.</p>
     <button type="button" class="main" id="toRing">Passt, weiter...</button>
   </section>
 
@@ -332,6 +333,7 @@
   var KSTEP = 0.05; // Raster: ein Schritt = 0,05 px/mm
   function setCal(v) {
     cal.value = (Math.round(Math.min(9, Math.max(3, v)) / KSTEP) * KSTEP).toFixed(2);
+    $('fitAlert').hidden = true;
     draw();
   }
   function touchCal() { calTouched = true; $('calAlert').hidden = true; }
@@ -352,7 +354,7 @@
   $('handle').addEventListener('pointercancel', function () { drag = null; });
   window.addEventListener('resize', draw);
 
-  cal.addEventListener('input', function () { touchCal(); draw(); });
+  cal.addEventListener('input', function () { $('fitAlert').hidden = true; touchCal(); draw(); });
   document.querySelectorAll('[data-cal]').forEach(function (b) {
     b.addEventListener('click', function () { touchCal(); nudge(cal, KSTEP * b.dataset.cal); });
   });
@@ -361,6 +363,8 @@
   });
   $('toRing').addEventListener('click', function () {
     if (!calTouched) { $('calAlert').hidden = false; return; }
+    // iPhones liegen bei etwa 6,0 bis 6,4 px/mm: grobe Abweichung einmal nachfragen
+    if (/iPhone/.test(navigator.userAgent) && (cal.value < 5.8 || cal.value > 6.6) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
     show(2);
   });
   $('toResult').addEventListener('click', function () {
