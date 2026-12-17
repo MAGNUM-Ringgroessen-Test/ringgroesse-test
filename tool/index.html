@@ -361,10 +361,16 @@
   document.querySelectorAll('[data-ring]').forEach(function (b) {
     b.addEventListener('click', function () { stepRing(Number(b.dataset.ring)); });
   });
+  // iPhone: erwarteter Bereich je Bildschirmgruppe (ca. ±3 %, nach Herstellerangaben)
+  function cardOff(k) {
+    if (!/iPhone/.test(navigator.userAgent)) return false;
+    var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.85, 6.2];
+    return k < r[0] - 0.001 || k > r[1] + 0.001;
+  }
   $('toRing').addEventListener('click', function () {
     if (!calTouched) { $('calAlert').hidden = false; return; }
-    // iPhones liegen bei etwa 6,0 bis 6,4 px/mm: grobe Abweichung einmal nachfragen
-    if (/iPhone/.test(navigator.userAgent) && (cal.value < 5.8 || cal.value > 6.6) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
+    if (cardOff(+cal.value) && $('fitAlert').hidden) { $('fitAlert').hidden = false; return; }
     show(2);
   });
   $('toResult').addEventListener('click', function () {
