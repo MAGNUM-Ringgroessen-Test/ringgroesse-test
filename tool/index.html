@@ -78,6 +78,8 @@
   #shop { white-space:pre-line; text-wrap:balance; }
   [hidden] { display:none !important; }
   #zoomWarn { background:#fff3cd; border-radius:8px; padding:8px; }
+  /* Dunkler Rand: ist der Kreis zu groß, verschwindet er unter dem Ring */
+  #disc { border:2px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -110,7 +112,7 @@
     <h2>2. Ring auflegen</h2>
     <div class="how">
       <p>Lege einen gut passenden Ring flach auf den Kreis.</p>
-      <p>Der Kreis soll die <b>Öffnung</b> genau ausfüllen:<br>→ kein Spalt<br>→ nichts verdeckt</p>
+      <p>Vergrößere den Kreis, bis er die <b>Öffnung</b> ausfüllt:<br>→ kein Spalt mehr<br>→ der <b>dunkle Rand</b> ist noch ganz zu sehen</p>
       <p><b>Schau senkrecht von oben.</b></p>
     </div>
     <div class="stage" id="ringStage"><div id="disc"></div></div>
@@ -125,7 +127,8 @@
       <span class="soft">Zum Einstellen wischen</span>
       <button type="button" data-ring="1" aria-label="Größer">+</button>
     </div>
-    <input type="hidden" id="ring" value="17.5">
+    <input type="hidden" id="ring" value="13.0">
+    <p class="alert" id="ringAlert" hidden>Bitte stelle zuerst den Kreis ein.</p>
     <button type="button" class="main" id="toResult">Ergebnis anzeigen</button>
     <button type="button" id="back1">Karte neu einstellen (zurück)</button>
   </section>
@@ -160,7 +163,8 @@
   function $(id) { return document.getElementById(id); }
   var cal = $('cal'), ring = $('ring');
 
-  var calTouched = false;
+  var calTouched = false, ringTouched = false;
+  function touchRing() { ringTouched = true; $('ringAlert').hidden = true; }
   function placeHandle(w, h) {
     var full = $('cardStage').clientWidth;
     if (!full) return;
@@ -207,9 +211,10 @@
     draw();
   }
   function syncTape() { tape.scrollLeft = Math.round((parseFloat(ring.value) - 10) * 100); }
-  function stepRing(n) { setRing(parseFloat(ring.value) + n * 0.1); syncTape(); }
+  function stepRing(n) { touchRing(); setRing(parseFloat(ring.value) + n * 0.1); syncTape(); }
 
   tape.addEventListener('scroll', function () { setRing(10 + tape.scrollLeft / 100); });
+  ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { tape.addEventListener(ev, touchRing, { passive: true }); });
   tape.addEventListener('keydown', function (e) {
     var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
     if (n) { e.preventDefault(); stepRing(n); }
@@ -358,7 +363,10 @@
     if (!calTouched) { $('calAlert').hidden = false; return; }
     show(2);
   });
-  $('toResult').addEventListener('click', result);
+  $('toResult').addEventListener('click', function () {
+    if (!ringTouched) { $('ringAlert').hidden = false; return; }
+    result();
+  });
   $('back1').addEventListener('click', function () { show(1); });
   $('back2').addEventListener('click', function () { show(2); });
   $('restart').addEventListener('click', function () { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); location.reload(); });
