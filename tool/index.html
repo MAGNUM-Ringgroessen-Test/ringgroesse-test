@@ -26,9 +26,13 @@
   #card { flex-direction:column; line-height:1.6; }
   #card small { font-size:11px; }
   #handle { position:absolute; width:72px; height:34px; padding:0; border:0; border-radius:999px; background:var(--gold); color:#fff; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; touch-action:none; cursor:nwse-resize; }
-  .bands { position:absolute; left:0; top:50px; width:1000px; height:18px; border-radius:9px; background:linear-gradient(90deg, #e6d8c4 0%, #e6d8c4 26%, #d3b894 30%, #d3b894 67%, #b7a596 71%, #b7a596 93%, rgba(183,165,150,0) 100%); }
+  .bands { position:absolute; left:0; top:50px; width:1500px; height:18px; border-radius:9px; background:linear-gradient(90deg, rgba(230,216,196,0) 14%, #e6d8c4 19%, #e6d8c4 37%, #d3b894 40%, #d3b894 65%, #b7a596 68%, #b7a596 81%, rgba(183,165,150,0) 86%); }
   .bands span { position:absolute; top:1px; width:60px; margin-left:-30px; font-size:11px; line-height:16px; }
   .alert { color:#b3261e; }
+  #calRow { max-width:236px; margin:-38px auto 0; padding:0; gap:8px; position:relative; }
+  #calRow button { min-width:36px; width:36px; height:36px; padding:0; }
+  #calRow input { height:36px; }
+  #s1 button.main { margin-top:8px; }
   button.link { border:0; text-decoration:underline; font-size:12px; color:var(--soft); }
   #ringStage { min-height:200px; align-items:center; }
   #disc { flex:none; border-radius:50%; background:var(--gold); }
@@ -42,7 +46,7 @@
   .tape { display:flex; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; cursor:grab; touch-action:pan-x; user-select:none; -webkit-user-select:none; }
   .tape::-webkit-scrollbar { display:none; }
   .pad { flex:0 0 50%; }
-  .track { flex:0 0 1000px; position:relative; height:74px; }
+  .track { flex:0 0 1500px; position:relative; height:74px; }
   .tick { position:absolute; top:6px; width:1px; height:10px; margin-left:-.5px; background:var(--soft); }
   .tick.half { height:18px; }
   .tick.full { height:26px; background:var(--ink); }
@@ -52,6 +56,10 @@
   h3 { font-size:14px; font-weight:400; margin:16px 8px 8px; }
   .swipe span { display:block; padding:8px 6px; }
     .flex h3 { font-size:17px; margin:20px 8px 0; }
+  .flex { border-top:1px solid var(--line); margin:18px 8px 0; }
+  .flex .swipe { padding:0; }
+  .flex h3 { margin-top:14px; }
+  .flex a.btn { margin:10px 0 0; }
   .flex .sub { margin:2px 8px 10px; }
   .swipe { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 8px; padding:0 8px; scrollbar-width:none; }
   .swipe::-webkit-scrollbar { display:none; }
@@ -80,7 +88,7 @@
         <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M2 7H32M8 1L2 7L8 13M26 1L32 7L26 13" stroke="currentColor" stroke-width="2" fill="none"/></svg>
       </button>
     </div>
-    <div class="row">
+    <div class="row" id="calRow">
       <button type="button" data-cal="-1" aria-label="Schmaler">−</button>
       <input type="range" id="cal" min="3" max="9" step="0.05" value="5" aria-label="Breite des Feldes">
       <button type="button" data-cal="1" aria-label="Breiter">+</button>
@@ -94,7 +102,7 @@
     <p>Lege einen gut passenden Ring flach auf den Kreis. Der Kreis soll die <b>Öffnung</b> genau ausfüllen: kein Spalt, nichts verdeckt. Schau senkrecht von oben.</p>
     <div class="stage" id="ringStage"><div id="disc"></div></div>
     <div class="tapewrap">
-      <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises" aria-valuemin="13" aria-valuemax="23">
+      <div class="tape" id="tape" tabindex="0" role="slider" aria-label="Größe des Kreises" aria-valuemin="10" aria-valuemax="25">
         <div class="pad"></div><div class="track" id="track"></div><div class="pad"></div>
       </div>
       <div class="mark"></div>
@@ -150,6 +158,8 @@
     var cx = Math.min(full - 24, x + 9), cy = y + 9;
     $('handle').style.left = (cx - 36) + 'px';
     $('handle').style.top = (cy - 17) + 'px';
+    // Bei sehr schmaler Karte käme der Griff dem Regler in die Quere: dann Regler tiefer
+    $('calRow').style.marginTop = cx - 30 < full / 2 + 112 ? '6px' : '-38px';
   }
   function draw() {
     var k = parseFloat(cal.value), d = parseFloat(ring.value);
@@ -164,30 +174,30 @@
   }
 
   var tape = $('tape');
-  for (var i = 0; i <= 100; i++) {
+  for (var i = 0; i <= 150; i++) {
     var t = document.createElement('div');
     t.className = 'tick' + (i % 10 === 0 ? ' full' : i % 5 === 0 ? ' half' : '');
     t.style.left = (i * 10) + 'px';
-    if (i % 10 === 0) { var l = document.createElement('span'); l.textContent = (13 + i / 10) + ' mm'; t.appendChild(l); }
+    if (i % 10 === 0) { var l = document.createElement('span'); l.textContent = (10 + i / 10) + ' mm'; t.appendChild(l); }
     $('track').appendChild(t);
   }
 
-  // Balken unter dem Maßstab: 13 mm = 0 px, 1 mm = 100 px
+  // Balken unter dem Maßstab: 10 mm = 0 px, 1 mm = 100 px
   var bands = document.createElement('div');
   bands.className = 'bands';
-  [['Kinder', 14.3], ['Damen', 17.8], ['Herren', 21.2]].forEach(function (b) {
-    var l = document.createElement('span'); l.textContent = b[0]; l.style.left = ((b[1] - 13) * 100) + 'px'; bands.appendChild(l);
+  [['Kinder', 14.2], ['Damen', 17.8], ['Herren', 21.2]].forEach(function (b) {
+    var l = document.createElement('span'); l.textContent = b[0]; l.style.left = ((b[1] - 10) * 100) + 'px'; bands.appendChild(l);
   });
   $('track').appendChild(bands);
 
   function setRing(d) {
-    ring.value = Math.min(23, Math.max(13, Math.round(d * 10) / 10)).toFixed(1);
+    ring.value = Math.min(25, Math.max(10, Math.round(d * 10) / 10)).toFixed(1);
     draw();
   }
-  function syncTape() { tape.scrollLeft = Math.round((parseFloat(ring.value) - 13) * 100); }
+  function syncTape() { tape.scrollLeft = Math.round((parseFloat(ring.value) - 10) * 100); }
   function stepRing(n) { setRing(parseFloat(ring.value) + n * 0.1); syncTape(); }
 
-  tape.addEventListener('scroll', function () { setRing(13 + tape.scrollLeft / 100); });
+  tape.addEventListener('scroll', function () { setRing(10 + tape.scrollLeft / 100); });
   tape.addEventListener('keydown', function (e) {
     var n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
     if (n) { e.preventDefault(); stepRing(n); }
