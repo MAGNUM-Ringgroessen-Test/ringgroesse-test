@@ -365,7 +365,7 @@
   function cardOff(k) {
     if (!/iPhone/.test(navigator.userAgent)) return false;
     var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
-    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.85, 6.2];
+    var r = window.devicePixelRatio < 2.5 ? [6.25, 6.6] : (w === 375 && h === 812) ? [5.85, 6.45] : [5.9, 6.15];
     return k < r[0] - 0.001 || k > r[1] + 0.001;
   }
   $('toRing').addEventListener('click', function () {
