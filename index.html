@@ -220,7 +220,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
   var CARD_W = 53.98, CARD_H = 85.6, MIN_RINGS = 3, MAX_RINGS = 10;
   function $(id) { return document.getElementById(id); }
   var cal = $('cal'), tape = $('tape');
-  var diameter = 13, rings = [], calTouched = false, ringTouched = false, corrected = false;
+  var diameter = 15, rings = [], calTouched = false, ringTouched = false, corrected = false;
   var runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   var SECTIONS = ['sInfo', 'sCal', 'sRing', 'sMeasure', 'sResult', 'sSend', 'sDone'];
@@ -358,7 +358,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
     $(x[0]).addEventListener(x[2], function () { $(x[1]).classList.remove('bad'); });
   });
   function startRing() {
-    diameter = 13; ringTouched = false; corrected = false;
+    diameter = 15; ringTouched = false; corrected = false;
     $('measured').value = ''; $('fMeasured').classList.remove('bad'); $('ringAlert').hidden = true;
     show('sRing');
   }
@@ -441,7 +441,7 @@ var EMPFANG = 'https://script.google.com/macros/s/AKfycbzfiNBf_cATs-MXy65IELqN8R
       bildschirm: screen.width + 'x' + screen.height,
       fenster: window.innerWidth + 'x' + window.innerHeight,
       dpr: window.devicePixelRatio || 1,
-      browser: 'V6 | ' + navigator.userAgent,
+      browser: 'V7 | ' + navigator.userAgent,
       ringe: rings
     };
     button.disabled = true;
